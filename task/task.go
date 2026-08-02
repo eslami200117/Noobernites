@@ -26,6 +26,14 @@ const (
 	Failed
 )
 
+var StateTransitionMap = map[State][]State{
+	Pending:   {Scheduled},
+	Scheduled: {Scheduled, Running, Failed},
+	Running:   {Running, Completed, Failed},
+	Completed: {},
+	Failed:    {},
+}
+
 type Task struct {
 	ID            uuid.UUID
 	Name          string
@@ -38,6 +46,7 @@ type Task struct {
 	RestartPolicy string
 	StartTime     time.Time
 	FinishTime    time.Time
+	ContainerID   string
 }
 
 type TaskEvent struct {
@@ -185,4 +194,19 @@ func (d *Docker) Stop(id string) DockerResult {
 	}
 
 	return DockerResult{Action: "stop", Result: "success", Error: nil}
+}
+
+func NewConfig(t *Task) Config {
+	return Config{
+		Name:  t.Name,
+		Image: t.Image,
+	}
+}
+
+func NewDocker(config Config) Docker {
+	dc, _ := client.NewClientWithOpts(client.FromEnv)
+	return Docker{
+		Client: dc,
+		Config: config,
+	}
 }
