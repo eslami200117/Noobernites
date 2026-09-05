@@ -15,10 +15,7 @@ type Worker struct {
 	Queue     queue.Queue
 	Db        map[uuid.UUID]*task.Task
 	TaskCount int
-}
-
-func (w *Worker) CollectStats() {
-	fmt.Println("I will collect stats")
+	Stats     *Stats
 }
 
 func (w *Worker) StopTask(t task.Task) task.DockerResult {
@@ -112,4 +109,13 @@ func (w *Worker) GetTasks() []*task.Task {
 		tasks = append(tasks, t)
 	}
 	return tasks
+}
+
+func (w *Worker) CollectStats() {
+	for {
+		log.Println("Collecting stats")
+		w.Stats = GetStats()
+		w.Stats.TaskCount = w.TaskCount
+		time.Sleep(15 * time.Second)
+	}
 }

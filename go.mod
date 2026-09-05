@@ -3,6 +3,7 @@ module github.com/eslami200117/Noobernites
 go 1.26.5
 
 require (
+	github.com/c9s/goprocinfo v0.0.0-20210130143923-c95fcf8c64a8
 	github.com/docker/docker v28.5.2+incompatible
 	github.com/docker/go-connections v0.8.1
 	github.com/go-chi/chi/v5 v5.3.1
